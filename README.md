@@ -11,6 +11,7 @@ takes them from here.
 | `canvas/canja-boards.pdf` | Every board in one PDF, A to S, with a bookmark for each |
 | `canvas/boards/` | The design canvas, one page and one picture per board, A to S in order; S is the final one |
 | `canvas/source/` | The canvas's own files, to import again |
+| `motion/launch/` | The launch video, picture and music, as code: `npm ci`, then `npm run render` writes it to `out/` (not in git) |
 
 The Brand document (doc-47, in `lume-backlog`) is the reference for the rules. The apps' colours and type
 come from `lume-tokens`.

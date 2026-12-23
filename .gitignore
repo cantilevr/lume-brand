@@ -1,2 +1,5 @@
 .DS_Store
 node_modules
+*.mp4
+# What the launch video scripts write: music, stills and videos
+motion/launch/out/

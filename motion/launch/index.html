@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Canja: launch film</title>
+<link rel="stylesheet" href="node_modules/@fontsource-variable/onest/index.css">
+<style>body{margin:0;background:#1C1A14}canvas{display:block;max-width:100vw;max-height:100vh;margin:auto}</style>
+<canvas></canvas>
+<script type="module">
+// Drives film.mjs for render.mjs. Each frame averages several moments, as a camera's open shutter does.
+import { formats, frame } from './film.mjs'
+import { SPB } from './timeline.mjs'
+const canvas = document.querySelector('canvas'), out = canvas.getContext('2d', { alpha: false, willReadFrequently: true })
+const work = new OffscreenCanvas(1, 1), ctx = work.getContext('2d', { alpha: false })
+// Sixteen bits a channel, so that averaging doesn't shift the flat colours.
+const mix = new OffscreenCanvas(1, 1), sum = mix.getContext('2d', { alpha: false, colorType: 'float16' })
+window.setup = async (f) => {
+  const { W, H } = formats[f]; canvas.width = work.width = mix.width = W; canvas.height = work.height = mix.height = H
+  await Promise.all([400, 600, 700, 800].map((w) => document.fonts.load(`${w} 40px "Onest Variable"`, 'aãéº€')))
+}
+window.still = (f, b) => { frame(ctx, f, b); out.globalAlpha = 1; out.drawImage(work, 0, 0) }
+window.shoot = async (f, from, to, fps, samples, url) => {
+  const { W, H } = formats[f]
+  for (let n = from; n < to; n++) {
+    for (let s = 0; s < samples; s++) {
+      frame(ctx, f, (n + (s / samples) * 0.5) / fps / SPB)
+      sum.globalAlpha = 1 / (s + 1); sum.drawImage(work, 0, 0)
+    }
+    // One copy a frame, handed over and let go.
+    const px = sum.getImageData(0, 0, W, H, { pixelFormat: 'rgba-unorm8' }).data
+    const r = await fetch(url, { method: 'POST', body: px }); if (!r.ok) throw new Error('frame ' + n)
+    px.buffer.transfer?.(0)
+  }
+}
+window.float = sum.getContextAttributes().colorType
+window.ready = true
+</script>

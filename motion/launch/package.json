@@ -1,0 +1,15 @@
+{
+  "name": "canja-launch-film",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "music": "node music.mjs",
+    "stills": "node render.mjs --stills",
+    "render": "node music.mjs && node render.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/onest": "^5.3.2",
+    "ffmpeg-static": "^5.3.0",
+    "puppeteer-core": "^26.3.0"
+  }
+}
